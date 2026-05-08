@@ -1,122 +1,116 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
-import './App.css'
+import { Routes, Route, Navigate } from "react-router-dom";
+import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./context/AuthContext";
+import Navbar from "./components/Navbar";
+import ProtectedRoute from "./components/ProtectedRoute";
 
-function App() {
-  const [count, setCount] = useState(0)
+// Pagine autenticazione
+import LoginPage from "./pages/auth/LoginPage";
+import RegistraPage from "./pages/auth/RegistraPage";
+
+// Pagine cliente
+import ClienteDashboard from "./pages/cliente/ClienteDashboard";
+import MenuPage from "./pages/cliente/MenuPage";
+import OrdiniPage from "./pages/cliente/OrdiniPage";
+
+// Pagina ristoratore
+import RistoranteDashboard from "./pages/ristorante/RistoranteDashboard";
+
+// Pagina fattorino
+import FattorinoPage from "./pages/fattorino/FattorinoPage";
+
+// Pagina admin
+import AdminDashboard from "./pages/admin/AdminDashboard";
+
+// Contenuto principale — separato da App per poter usare useAuth dentro AuthProvider
+function AppContent() {
+  const { utente } = useAuth();
 
   return (
     <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+      {/* La navbar compare solo se l'utente è loggato */}
+      {utente && <Navbar />}
 
-      <div className="ticks"></div>
+      <Routes>
+        {/* Redirect dalla root al login */}
+        <Route path="/" element={<Navigate to="/login" replace />} />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+        {/* Route pubbliche */}
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/registra" element={<RegistraPage />} />
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        {/* Dashboard cliente */}
+        <Route
+          path="/cliente"
+          element={
+            <ProtectedRoute ruoloRichiesto="CLIENTE">
+              <ClienteDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Menu di un singolo ristorante con carrello */}
+        <Route
+          path="/cliente/ristorante/:id"
+          element={
+            <ProtectedRoute ruoloRichiesto="CLIENTE">
+              <MenuPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Storico ordini del cliente */}
+        <Route
+          path="/cliente/ordini"
+          element={
+            <ProtectedRoute ruoloRichiesto="CLIENTE">
+              <OrdiniPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Dashboard ristoratore */}
+        <Route
+          path="/ristorante"
+          element={
+            <ProtectedRoute ruoloRichiesto="RISTORATORE">
+              <RistoranteDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Dashboard fattorino */}
+        <Route
+          path="/fattorino"
+          element={
+            <ProtectedRoute ruoloRichiesto="FATTORINO">
+              <FattorinoPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Dashboard admin */}
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute ruoloRichiesto="ADMIN">
+              <AdminDashboard />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Fallback — qualsiasi altra URL torna al login */}
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
     </>
-  )
+  );
 }
 
-export default App
+// App avvolge tutto con AuthProvider così useAuth funziona in tutta l'app
+export default function App() {
+  return (
+    <AuthProvider>
+      <AppContent />
+    </AuthProvider>
+  );
+}
